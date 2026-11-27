@@ -46,7 +46,7 @@ The optional LOCAL MIND control checks WebGPU and loads Qwen2.5-0.5B-Instruct th
 
 The language model is shared between inhabitants; they are not separate model instances. The local model does not control every animation, physics interaction or world system. Patrol movement and movement toward selected locations are game simulation, not model-generated locomotion or full pathfinding. If WebGPU or model initialization fails, the UI reports the failure; authored fallback dialogue is not AI-generated.
 
-The model is not loaded automatically. The first use requires a substantial model download and compatible WebGPU hardware/browser. No paid API key or cloud inference endpoint is used.
+The model is not loaded automatically. The first use downloads roughly 950 MB of model weights and requires compatible WebGPU hardware/browser plus sufficient GPU memory. Safari supports WebGPU, but support remains partial and the actual iPhone 16 inference path has not been device-tested. No paid API key or cloud inference endpoint is used.
 
 ## Persistence
 
