@@ -82,6 +82,8 @@ const agentSpecs=[
  {id:'ferryman',name:'THE FERRYMAN',role:'Keeper of the black canal',nature:'wry, patient, transactional, unnervingly perceptive',desire:'find the passenger who was counted but never arrived',fear:'crossing the water alone',belief:'Every crossing takes something. Most people only notice later.',origin:[0,0,49],route:[[0,0,49],[3,0,51],[5,0,48],[1,0,45],[-3,0,47]],voice:'Dry, conversational, darkly funny. He trades observations, not exposition.'}
 ];
 const agentStore=(()=>{try{return JSON.parse(localStorage.getItem('hk_agents')||'{}')}catch(e){return {}}})();
+const worldEvents=(()=>{try{return JSON.parse(localStorage.getItem('hk_world_events')||'[]')}catch(e){return []}})();
+const goalMap={archive:new T.Vector3(3,0,14),sanctuary:new T.Vector3(-12,0,-19),canal:new T.Vector3(0,0,49),altar:new T.Vector3(-16,0,-11),cathedral:new T.Vector3(0,0,-56),threshold:new T.Vector3(0,0,-62),throne:new T.Vector3(140,0,-7.4)};
 function makeAgentBody(spec){
  const g=new T.Group();g.position.set(...spec.origin);scene.add(g);
  const robe=mesh(new T.ConeGeometry(spec.id==='ferryman'?.95:.72,2.25,9),spec.id==='vey'?mat(0x29252a,.94,.08):black,0,1.16,0,g);robe.scale.set(1,.95,.78);
@@ -95,8 +97,8 @@ function makeAgentBody(spec){
  if(spec.id==='vey'){const veil=mesh(new T.ConeGeometry(.42,1.5,8,1,true),mat(0x5c5154,.88,.02,{side:T.DoubleSide,transparent:true,opacity:.38}),0,1.65,-.12,g);veil.rotation.x=.08}
  return g;
 }
-const agents=agentSpecs.map(spec=>({spec,body:spec.id==='morrow'?morrow:makeAgentBody(spec),route:spec.route.map(p=>new T.Vector3(...p)),routeIndex:0,routeClock:0,mem:agentStore[spec.id]||{chat:[],facts:[],rapport:0,visits:0},mood:'watchful'}));
-let localEngine=null,modelLoading=false,activeAgent=null,modelState='NOT LOADED';
+const agents=agentSpecs.map(spec=>({spec,body:spec.id==='morrow'?morrow:makeAgentBody(spec),route:spec.route.map(p=>new T.Vector3(...p)),routeIndex:0,routeClock:0,goalPosition:new T.Vector3(...spec.route[0]),goal:spec.id==='morrow'?'archive':spec.id==='vey'?'sanctuary':'canal',mem:agentStore[spec.id]||{chat:[],facts:[],rapport:0,visits:0,relationships:{}},mood:'watchful'}));
+let localEngine=null,modelLoading=false,activeAgent=null,modelState='NOT LOADED',autonomyStarted=false,autonomyBusy=false,autonomyCursor=0,socialClock=0;
 function setBrainStatus(t){modelState=t;$('brain-status').textContent='INHABITANTS · '+t}
 function escapeHTML(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 async function loadLocalMind(){
@@ -109,12 +111,16 @@ async function loadLocalMind(){
   const lib=await import('https://esm.run/@mlc-ai/web-llm');
   localEngine=await lib.CreateMLCEngine('Qwen2.5-0.5B-Instruct-q4f16_1-MLC',{initProgressCallback:p=>setBrainStatus(('LOCAL MODEL · '+Math.round((p.progress||0)*100)+'% · '+(p.text||'')).slice(0,90))});
   setBrainStatus('LOCAL LANGUAGE MODEL READY · ON DEVICE');$('brain').textContent='MIND READY';
+  if(!autonomyStarted){autonomyStarted=true;setInterval(runAutonomyCycle,18000);setTimeout(runAutonomyCycle,2500)}
   if(activeAgent)renderAgentPanel(activeAgent);
  }catch(e){setBrainStatus('LOCAL MODEL UNAVAILABLE · '+String(e.message||e).slice(0,65));$('brain').textContent='LOCAL MIND';}
  finally{modelLoading=false}
 }
 $('brain').onclick=loadLocalMind;
-function persistAgents(){const o={};for(const a of agents)o[a.spec.id]=a.mem;localStorage.setItem('hk_agents',JSON.stringify(o))}
+function persistAgents(){const o={};for(const a of agents)o[a.spec.id]=a.mem;localStorage.setItem('hk_agents',JSON.stringify(o));localStorage.setItem('hk_world_events',JSON.stringify(worldEvents.slice(-80)))}
+function recordWorldEvent(event){worldEvents.push({time:Date.now(),event});if(worldEvents.length>80)worldEvents.shift();persistAgents()}
+const allowedGoals={morrow:['archive','cathedral','threshold','canal'],vey:['sanctuary','cathedral','altar','threshold'],ferryman:['canal','archive','threshold'],king:['throne','threshold','altar']};
+async function runAutonomyCycle(){if(!localEngine||autonomyBusy||!agents.length)return;autonomyBusy=true;try{const a=agents[autonomyCursor%agents.length];autonomyCursor++;const allowed=allowedGoals[a.spec.id]||['archive','threshold'];const nearby=agents.filter(b=>b!==a&&a.body.position.distanceTo(b.body.position)<9).map(b=>b.spec.name);const recent=worldEvents.slice(-7).map(e=>e.event).join(' | ')||'The district is quiet.';const prompt='You control the next autonomous decision of '+a.spec.name+'. Choose exactly one goal from '+allowed.join(', ')+'. Consider your private desire, fear, current mood, nearby inhabitants, recent events and your own remembered facts. Return only compact JSON with keys goal, thought, mood, line. thought is a private internal thought under 20 words. mood is one or two words. line is a short utterance you might say if another inhabitant is nearby, or empty string. Do not claim events that did not happen. Recent world events: '+recent+'. Nearby inhabitants: '+(nearby.join(', ')||'none')+'. Current goal: '+a.goal+'. Memory: '+a.mem.facts.slice(-4).join('; ');const result=await localEngine.chat.completions.create({messages:[{role:'system',content:'You are an autonomous character controller inside a Gothic psychological open world. Preserve the character identity: '+a.spec.name+'. '+a.spec.nature+'. Desire: '+a.spec.desire+'. Fear: '+a.spec.fear+'. Belief: '+a.spec.belief+'. Stay in character. Make bounded, coherent decisions.'},{role:'user',content:prompt}],temperature:.7,max_tokens:100});const raw=result.choices?.[0]?.message?.content||'';const match=raw.match(/\{[\s\S]*\}/);let decision={};try{decision=JSON.parse(match?match[0]:raw)}catch(e){}if(allowed.includes(decision.goal)){a.goal=decision.goal;a.goalPosition=goalMap[decision.goal].clone();a.routeClock=0}if(decision.thought){a.lastThought=String(decision.thought).slice(0,180);a.mem.facts.push('Private thought: '+a.lastThought);a.mem.facts=a.mem.facts.slice(-16)}if(decision.mood)a.mood=String(decision.mood).slice(0,28);if(decision.line&&nearby.length){recordWorldEvent(a.spec.name+' murmured: '+String(decision.line).slice(0,140))}persistAgents();if(activeAgent===a&&$('panel').style.display==='block')renderAgentPanel(a)}catch(e){setBrainStatus('LOCAL MODEL READY · AUTONOMY PAUSED AFTER ERROR')}finally{autonomyBusy=false}}
 function renderAgentPanel(a){
  const history=a.mem.chat.slice(-10).map(m=>'<div class="agent-line"><b>'+escapeHTML(m.role==='user'?'YOU':a.spec.name)+'</b>'+escapeHTML(m.content)+'</div>').join('');
  panel(a.spec.name,'<div class="eyebrow">'+escapeHTML(a.spec.role.toUpperCase())+' · '+escapeHTML(a.mood.toUpperCase())+'</div><p>'+escapeHTML(a.spec.belief)+'</p><div class="agent-log">'+history+'</div><div class="agent-note">'+(localEngine?'LOCAL LANGUAGE MODEL ACTIVE · PRIVATE TO THIS BROWSER':'LOCAL MODEL NOT LOADED · LOAD IT TO ENABLE GENERATED DIALOGUE')+'</div><textarea id="agent-input" class="agent-input" placeholder="Address '+escapeHTML(a.spec.name.toLowerCase())+'..."></textarea><button class="agent-send" id="agent-send">SEND</button><button class="agent-send" id="agent-load">LOAD LOCAL MIND</button>');
@@ -128,7 +134,7 @@ async function sendAgentMessage(a){
  let reply='';
  if(localEngine){
   const memory=a.mem.facts.slice(-8).join('; ')||'No explicit remembered facts yet.';
-  const context='World: The Hollow Kingdom, Obsidian City. Player discoveries: '+(found.join(', ')||'none')+'. Agent relationship score: '+a.mem.rapport+'. Remembered facts: '+memory+'.';
+  const context='World: The Hollow Kingdom, Obsidian City and Hollow Palace. Recent events: '+worldEvents.slice(-8).map(e=>e.event).join(' | ')+'. Player discoveries: '+(found.join(', ')||'none')+'. Agent relationship score: '+a.mem.rapport+'. Current intention: '+(a.goal||'unknown')+'. Remembered facts: '+memory+'.';
   const messages=[{role:'system',content:'You are '+a.spec.name+', '+a.spec.role+'. Personality: '+a.spec.nature+'. Private desire: '+a.spec.desire+'. Fear: '+a.spec.fear+'. Core belief: '+a.spec.belief+'. Voice: '+a.spec.voice+' You are an inhabitant of a dark, psychologically surreal Gothic world. Never mention being an AI, model, or assistant. Stay in character. Do not invent facts about the player. Speak naturally in 1-4 sentences. You remember this conversation and can refer to prior statements. '+context},...a.mem.chat.slice(-8).map(m=>({role:m.role,content:m.content}))];
   try{const out=await localEngine.chat.completions.create({messages,temperature:.82,max_tokens:115,top_p:.9});reply=out.choices?.[0]?.message?.content?.trim()||'The words do not come.'}
   catch(e){reply='My thoughts have caught in the machinery. Try again when the mind is steady.'}
@@ -140,9 +146,9 @@ async function sendAgentMessage(a){
 }
 function updateAgents(dt){
  for(const a of agents){
-  a.routeClock+=dt;if(a.routeClock>5.5){a.routeClock=0;a.routeIndex=(a.routeIndex+1)%a.route.length}
-  const target=a.route[a.routeIndex],dist=a.body.position.distanceTo(target);
-  if(dist>.2){a.body.position.lerp(target,Math.min(1,dt*.28));a.mood='in motion'}else a.mood='watchful';
+  a.routeClock+=dt;if(!localEngine&&a.routeClock>5.5){a.routeClock=0;a.routeIndex=(a.routeIndex+1)%a.route.length;a.goalPosition=a.route[a.routeIndex]}
+  const target=a.goalPosition||a.route[a.routeIndex],dist=a.body.position.distanceTo(target);
+  if(dist>.35){a.body.position.lerp(target,Math.min(1,dt*.22));if(!localEngine)a.mood='in motion'}else if(!localEngine)a.mood='watchful';
   a.body.lookAt(player.p.x,1,a.body.position.z+(player.p.z<a.body.position.z?-1:1));
   a.body.position.y=Math.sin(elapsed*1.1+a.routeIndex)*.025;
   const d=a.body.position.distanceTo(player.p);
@@ -167,7 +173,7 @@ function preserve(show=true){localStorage.setItem('hk2_found',JSON.stringify(fou
 function notify(s){$('hint').textContent=s;$('hint').style.opacity=1;clearTimeout(notify.timer);notify.timer=setTimeout(()=>$('hint').style.opacity=0,1700)}
 function panel(title,html){$('ptitle').textContent=title;$('body').innerHTML=html;$('panel').style.display='block'}
 function journal(){panel('FIELD NOTES','<div class="eyebrow">OBSIDIAN CITY / PERSONAL RECORD</div><p>Five traces have been left in this district. The city has not acknowledged any of them.</p><p>DISCOVERIES &nbsp; '+found.length+' / 5</p><ul>'+found.map(n=>'<li>'+n+'</li>').join('')+'</ul><p>RECORDED ENCOUNTERS &nbsp; '+meetings+'</p><p class="eyebrow">LOCAL SAVE · THIS DEVICE AND BROWSER ONLY</p>')}
-function interact(){if(near==='portal'){enterCrypt();return}if(near==='exit'){exitCrypt();return}if(near&&near.spec){openAgent(near);return}if(near){let n=near.userData.name;if(!found.includes(n)){found.push(n);preserve(false)}panel(n,'<div class="eyebrow">RECOVERED TRACE · OBSIDIAN CITY</div><p>'+near.userData.description+'</p><p class="eyebrow">THE JOURNAL HAS BEEN UPDATED</p>')}}
+function interact(){if(near==='portal'){enterCrypt();return}if(near==='exit'){exitCrypt();return}if(near&&near.spec){openAgent(near);return}if(near){let n=near.userData.name;if(!found.includes(n)){found.push(n);recordWorldEvent('The player recovered '+n+'.');preserve(false)}panel(n,'<div class="eyebrow">RECOVERED TRACE · OBSIDIAN CITY</div><p>'+near.userData.description+'</p><p class="eyebrow">THE JOURNAL HAS BEEN UPDATED</p>')}}
 $('act').onclick=interact;$('journal').onclick=journal;$('save').onclick=()=>preserve();$('view').onclick=()=>{player.third=!player.third;$('view').textContent=player.third?'CAMERA · III':'CAMERA · I';notify(player.third?'THIRD-PERSON VIEW':'FIRST-PERSON VIEW')};$('close').onclick=()=>$('panel').style.display='none';
 // Touch movement and right-side drag look
 const stick=$('stick'),nub=$('nub'),move={x:0,y:0,active:false,id:null};function moveStick(e){const r=stick.getBoundingClientRect();let dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,l=Math.hypot(dx,dy),max=36;if(l>max){dx*=max/l;dy*=max/l}move.x=dx/max;move.y=dy/max;nub.style.transform='translate(calc(-50% + '+dx+'px),calc(-50% + '+dy+'px))'}
