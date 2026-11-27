@@ -107,7 +107,7 @@ async function loadLocalMind(){
  try{
   if(!navigator.gpu)throw new Error('WebGPU is unavailable in this browser session.');
   const adapter=await navigator.gpu.requestAdapter();if(!adapter)throw new Error('No compatible GPU adapter was found.');
-  setBrainStatus('DOWNLOADING LOCAL MODEL · FIRST RUN');
+  setBrainStatus('DOWNLOADING ~950 MB MODEL · FIRST RUN');
   const lib=await import('https://esm.run/@mlc-ai/web-llm');
   localEngine=await lib.CreateMLCEngine('Qwen2.5-0.5B-Instruct-q4f16_1-MLC',{initProgressCallback:p=>setBrainStatus(('LOCAL MODEL · '+Math.round((p.progress||0)*100)+'% · '+(p.text||'')).slice(0,90))});
   setBrainStatus('LOCAL LANGUAGE MODEL READY · ON DEVICE');$('brain').textContent='MIND READY';
