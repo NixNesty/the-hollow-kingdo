@@ -56,12 +56,12 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import {GLTFLoader} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
 try{
-const $=id=>document.getElementById(id),scene=new T.Scene();scene.background=new T.Color(0x080a0f);scene.fog=new T.FogExp2(0x10141a,.0055);
+const $=id=>document.getElementById(id),scene=new T.Scene();scene.background=new T.Color(0x080a0f);scene.fog=new T.FogExp2(0x0b0e13,.0038);
 const camera=new T.PerspectiveCamera(61,innerWidth/innerHeight,.1,360),renderer=new T.WebGLRenderer({antialias:devicePixelRatio<2,powerPreference:'high-performance'});
-const isMobile=innerWidth<800;renderer.setPixelRatio(Math.min(devicePixelRatio,isMobile?1.15:1.4));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.06;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;document.body.appendChild(renderer.domElement);
+const isMobile=innerWidth<800;renderer.setPixelRatio(Math.min(devicePixelRatio,isMobile?1.15:1.4));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.78;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;document.body.appendChild(renderer.domElement);
 const mat=(c,r=.8,m=.08,e={})=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m,...e}),stone=mat(0x292e34,.94,.12),cut=mat(0x45494d,.87,.18),edge=mat(0x66696b,.7,.28),black=mat(0x11151a,.84,.22),iron=mat(0x252a30,.48,.72),glass=mat(0x080e17,.18,.72,{emissive:0x101d2a,emissiveIntensity:.25}),bone=mat(0x77756d,.82,.12),silver=mat(0x777b80,.36,.7);
-scene.add(new T.HemisphereLight(0x9ba9ba,0x171318,.82));const moon=new T.DirectionalLight(0xb5c3d2,2.25);moon.position.set(-35,55,22);moon.castShadow=true;moon.shadow.mapSize.set(isMobile?1024:2048,isMobile?1024:2048);moon.shadow.camera.left=-65;moon.shadow.camera.right=65;moon.shadow.camera.top=65;moon.shadow.camera.bottom=-65;moon.shadow.bias=-.00025;scene.add(moon);
-const fill=new T.DirectionalLight(0x58647b,.48);fill.position.set(30,18,-35);scene.add(fill);const distant=new T.PointLight(0x7186a1,42,105,2);distant.position.set(0,17,-47);scene.add(distant);const red=new T.PointLight(0x5a2028,11,27,2);red.position.set(-17,6,-15);scene.add(red);
+scene.add(new T.HemisphereLight(0x7c8998,0x09090d,.34));const moon=new T.DirectionalLight(0xaab8ca,1.55);moon.position.set(-35,55,22);moon.castShadow=true;moon.shadow.mapSize.set(isMobile?1024:2048,isMobile?1024:2048);moon.shadow.camera.left=-65;moon.shadow.camera.right=65;moon.shadow.camera.top=65;moon.shadow.camera.bottom=-65;moon.shadow.bias=-.00025;scene.add(moon);
+const fill=new T.DirectionalLight(0x394457,.22);fill.position.set(30,18,-35);scene.add(fill);const distant=new T.PointLight(0x536a88,16,105,2);distant.position.set(0,17,-47);scene.add(distant);const red=new T.PointLight(0x4a1823,4,27,2);red.position.set(-17,6,-15);scene.add(red);
 function mesh(g,m,x=0,y=0,z=0,p=scene,shadow=true){const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=shadow;o.receiveShadow=shadow;p.add(o);return o}
 function box(w,h,d,m,x,y,z,p=scene){return mesh(new T.BoxGeometry(w,h,d),m,x,y,z,p)}
 function cyl(rt,rb,h,m,x,y,z,n=12,p=scene){return mesh(new T.CylinderGeometry(rt,rb,h,n),m,x,y,z,p)}
@@ -80,7 +80,7 @@ for(let i=0;i<38;i++){let x=noise()*512,y=noise()*512;cx.strokeStyle='rgba(10,13
 for(let i=0;i<70;i++){const x=noise()*512,w=2+noise()*16;const g=cx.createLinearGradient(x,0,x+w,0);g.addColorStop(0,'rgba(5,8,11,0)');g.addColorStop(.5,'rgba(5,8,11,.13)');g.addColorStop(1,'rgba(5,8,11,0)');cx.fillStyle=g;cx.fillRect(x,0,w,512)}
 const tex=new T.CanvasTexture(tc);tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.repeat.set(2,2);tex.colorSpace=T.SRGBColorSpace;stone.map=tex;cut.map=tex;stone.bumpMap=tex;stone.bumpScale=.19;cut.bumpMap=tex;cut.bumpScale=.11;stone.needsUpdate=cut.needsUpdate=true;
 // Vast paving field with individually shaded, weathered stone courses
-const pc=document.createElement('canvas');pc.width=pc.height=512;const px=pc.getContext('2d');px.fillStyle='#171a1e';px.fillRect(0,0,512,512);for(let row=0;row<8;row++){for(let col=0;col<8;col++){const x=col*64,y=row*64,w=64,h=64;const shade=42+((row*17+col*29)%19);px.fillStyle='rgb('+shade+','+(shade+2)+','+(shade+5)+')';px.fillRect(x+2,y+2,w-4,h-4);const grad=px.createLinearGradient(x,y,x+w,y+h);grad.addColorStop(0,'rgba(205,210,215,.09)');grad.addColorStop(1,'rgba(0,0,0,.22)');px.fillStyle=grad;px.fillRect(x+2,y+2,w-4,h-4)}}for(let i=0;i<9500;i++){const v=Math.random()>.5?'.11':'.08';px.fillStyle=Math.random()>.5?'rgba(0,0,0,'+v+')':'rgba(220,220,220,.045)';px.fillRect(Math.random()*512,Math.random()*512,1+Math.random()*3,1+Math.random()*3)}const pavingTex=new T.CanvasTexture(pc);pavingTex.wrapS=pavingTex.wrapT=T.RepeatWrapping;pavingTex.repeat.set(18,18);pavingTex.colorSpace=T.SRGBColorSpace;const paving=mat(0x85898d,.94,.12,{map:pavingTex,bumpMap:pavingTex,bumpScale:.045});box(180,1,180,paving,0,-.75,0);for(let z=-80;z<=80;z+=8)box(112,.035,.07,iron,0,-.225,z);for(let x=-52;x<=52;x+=8)box(.07,.035,150,iron,x,-.224,0);
+const pc=document.createElement('canvas');pc.width=pc.height=512;const px=pc.getContext('2d');px.fillStyle='#171a1e';px.fillRect(0,0,512,512);for(let row=0;row<8;row++){for(let col=0;col<8;col++){const x=col*64,y=row*64,w=64,h=64;const shade=42+((row*17+col*29)%19);px.fillStyle='rgb('+shade+','+(shade+2)+','+(shade+5)+')';px.fillRect(x+2,y+2,w-4,h-4);const grad=px.createLinearGradient(x,y,x+w,y+h);grad.addColorStop(0,'rgba(205,210,215,.09)');grad.addColorStop(1,'rgba(0,0,0,.22)');px.fillStyle=grad;px.fillRect(x+2,y+2,w-4,h-4)}}for(let i=0;i<9500;i++){const v=noise()>.5?'.11':'.08';px.fillStyle=noise()>.5?'rgba(0,0,0,'+v+')':'rgba(220,220,220,.045)';px.fillRect(noise()*512,noise()*512,1+noise()*3,1+noise()*3)}const pavingTex=new T.CanvasTexture(pc);pavingTex.wrapS=pavingTex.wrapT=T.RepeatWrapping;pavingTex.repeat.set(18,18);pavingTex.colorSpace=T.SRGBColorSpace;const paving=mat(0x85898d,.94,.12,{map:pavingTex,bumpMap:pavingTex,bumpScale:.045});box(180,1,180,paving,0,-.75,0);for(let z=-80;z<=80;z+=8)box(112,.035,.07,iron,0,-.225,z);for(let x=-52;x<=52;x+=8)box(.07,.035,150,iron,x,-.224,0);
 box(16,.34,110,cut,0,-.32,8);for(let x of [-8.15,8.15])box(.35,.55,110,edge,x,-.12,8);
 const water=mesh(new T.PlaneGeometry(18,120),new T.MeshPhysicalMaterial({color:0x0a121a,roughness:.14,metalness:.78,clearcoat:.7}),0,-.14,9);water.rotation.x=-Math.PI/2;for(let x of [-9.4,9.4]){box(1.2,2,122,stone,x,-.05,9);box(1.4,.2,122,edge,x,1,9)}for(let z of [-35,-4,28,58]){box(21,.8,5,cut,0,.05,z);for(let x of [-9.5,9.5])box(.55,2.1,5,edge,x,1.1,z)}
 // Cathedral mass, deep portal, pointed windows, flying buttresses and spires
@@ -108,6 +108,38 @@ for(let i=0;i<7;i++){const z=-56.8-i*.72,y=-.16+i*.055;box(13.2,.18,1.15,cut,0,y
 for(let side of [-1,1]){const x=side*8.8;box(1.35,2.1,1.35,black,x,1.05,-61.5);box(1.55,.22,1.55,edge,x,2.18,-61.5);const statue=mesh(new T.ConeGeometry(.68,2.15,9),black,x,3.35,-61.5);statue.scale.set(1,.92,.82);mesh(new T.SphereGeometry(.28,12,10),bone,x,4.65,-61.5);const hood=mesh(new T.ConeGeometry(.42,.85,8),cut,x,5.12,-61.5);hood.rotation.x=Math.PI;for(let q of [-1,1])beam([x+q*.35,3.8,-61.5],[x+q*.55,2.8,-61.7],.09,edge)}
 const roseWash=new T.PointLight(0x536c91,10,34,2);roseWash.position.set(0,22,-57);scene.add(roseWash);
 const naveWash=new T.PointLight(0x6f2938,5.5,24,2);naveWash.position.set(0,7,-65);scene.add(naveWash);
+
+
+// THE OBSIDIAN THRESHOLD: monumental framing architecture that establishes scale
+// and directs the eye toward the cathedral. The opening remains traversable.
+const threshold=new T.Group();scene.add(threshold);
+const gateStone=mat(0x25292e,.97,.1),gateCut=mat(0x44484c,.9,.16),gateIron=mat(0x171c22,.42,.78);
+const gateShape=new T.Shape();gateShape.moveTo(-14,0);gateShape.lineTo(-14,14);gateShape.quadraticCurveTo(-14,22,0,25);gateShape.quadraticCurveTo(14,22,14,14);gateShape.lineTo(14,0);gateShape.closePath();
+const gateHole=new T.Path();gateHole.moveTo(-10,0);gateHole.lineTo(-10,11);gateHole.quadraticCurveTo(-10,17,0,19);gateHole.quadraticCurveTo(10,17,10,11);gateHole.lineTo(10,0);gateHole.closePath();gateShape.holes.push(gateHole);
+mesh(new T.ExtrudeGeometry(gateShape,{depth:3.6,bevelEnabled:true,bevelSegments:2,bevelSize:.16,bevelThickness:.12,curveSegments:18}),gateStone,0,0,17.5,threshold);
+for(const side of [-1,1]){
+ const x=side*13.1;
+ box(2.1,24,4.8,gateCut,x,12,17.5,threshold);
+ box(3.4,.8,5.8,edge,x,22.6,17.5,threshold);
+ box(2.8,.65,5.2,gateIron,x,24.1,17.5,threshold);
+ for(let y=2;y<21;y+=3.2)box(2.35,.22,5.05,edge,x,y,17.5,threshold);
+ for(const off of [-1,1]){
+  beam([x+off*.8,2,15.1],[x+off*2.2,11,13.4],.34,gateCut,threshold);
+  beam([x+off*2.2,11,13.4],[x+off*2.8,20,13.4],.25,edge,threshold);
+ }
+ cyl(2.2,2.8,9,gateStone,x,28.5,17.5,10,threshold);
+ cyl(2.55,2.55,.55,gateCut,x,33.1,17.5,10,threshold);
+ const cap=mesh(new T.ConeGeometry(3.1,8.5,10),gateIron,x,37.4,17.5,threshold);cap.rotation.y=Math.PI/10;
+ cyl(.08,.08,2.4,silver,x,42.7,17.5,6,threshold);
+ for(let k=0;k<4;k++){const a=k*Math.PI/2;beam([x+Math.cos(a)*2.4,26,17.5+Math.sin(a)*2.4],[x+Math.cos(a)*3.5,31,17.5+Math.sin(a)*3.5],.22,edge,threshold)}
+}
+for(let side of [-1,1])for(let y=2;y<18;y+=4)box(.32,2.7,.28,edge,side*10.2,y,15.55,threshold);
+const gateKeystone=mesh(new T.OctahedronGeometry(.72,1),gateIron,0,20.1,15.3,threshold);gateKeystone.rotation.z=Math.PI/4;
+for(let side of [-1,1]){
+ const chain=new T.CatmullRomCurve3([new T.Vector3(side*12,20,16.8),new T.Vector3(side*8,16,16.6),new T.Vector3(side*4,15.3,16.5),new T.Vector3(0,16,16.5)]);
+ mesh(new T.TubeGeometry(chain,32,.055,6,false),gateIron,0,0,0,threshold,false);
+}
+const gateShadow=new T.PointLight(0x6c2735,2.2,25,2);gateShadow.position.set(0,8,13);threshold.add(gateShadow);
 
 // Primary street frontage is composed below from a single civic architectural system.
 for(let i=0;i<15;i++){let x=(i-7)*11,z=-104-(i%3)*13,h=18+(i*17%39),w=7+(i%3)*2;box(w,h,8,black,x,h/2,z);for(let y=4;y<h-2;y+=4)lancet(x,y,z-4,.8,2,.1);spire(x,z,h+2,.7)}
