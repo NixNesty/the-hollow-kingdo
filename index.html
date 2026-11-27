@@ -45,7 +45,7 @@
 #body .agent-note{font:8px/1.6 Arial;letter-spacing:.08em;color:#8f999d}
 </style></head><body>
 <div id="mast"><div class="name">THE HOLLOW KINGDOM</div><div class="chapter">I &nbsp; / &nbsp; THE OBSIDIAN THRESHOLD</div></div><div id="touch-guide">LEFT STICK · MOVE<br>DRAG RIGHT SIDE · LOOK</div><div id="coords"><strong>OBSIDIAN CITY</strong><br>THE LOWER PRECINCT &nbsp;·&nbsp; 23:41</div><div id="reticle"></div><div id="hint"></div><div id="vignette"></div><div id="grain"></div>
-<div id="stick"><div id="nub"></div></div><button id="act">EXAMINE</button><div id="controls"><button id="journal">FIELD NOTES</button><button id="view">CAMERA · I</button><button id="brain">LOCAL MIND</button><button id="save">PRESERVE</button></div><div id="brain-status">INHABITANTS · SCRIPTED ROUTINES / LOCAL MODEL NOT LOADED</div><div id="caption">A CITY BUILT TO OUTLIVE ITS GODS</div><div id="world-status">WORLD STATE · THE LOWER PRECINCT</div>
+<div id="stick"><div id="nub"></div></div><button id="act">INTERACT</button><div id="controls"><button id="journal">FIELD NOTES</button><button id="view">CAMERA · I</button><button id="brain">LOCAL MIND</button><button id="save">PRESERVE</button></div><div id="brain-status">INHABITANTS · SCRIPTED ROUTINES / LOCAL MODEL NOT LOADED</div><div id="caption">A CITY BUILT TO OUTLIVE ITS GODS</div><div id="world-status">WORLD STATE · THE LOWER PRECINCT</div>
 <div id="panel"><h2 id="ptitle">FIELD NOTES</h2><div id="body"></div><button id="close">CLOSE</button></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
@@ -194,7 +194,7 @@ function makeHollowKing(){const spec={id:'king',name:'THE HOLLOW KING',role:'Sov
 function enterCrypt(){if(!cryptLoaded){if(cryptLoading){notify('PALACE IS STILL ASSEMBLING');return}loadCrypt().then(ok=>{if(ok)enterCrypt()});return}inCrypt=true;inCathedral=false;player.p.set(140,0,5.5);player.yaw=0;player.pitch=0;$('world-status').textContent='WORLD STATE · THE HOLLOW PALACE';notify('YOU HAVE ENTERED THE HOLLOW PALACE')}
 function exitCrypt(){inCrypt=false;inCathedral=true;player.p.set(0,0,-83.5);player.yaw=Math.PI;player.pitch=0;$('world-status').textContent='WORLD STATE · THE CATHEDRAL OF THORNS';notify('THE PALACE RELEASES YOU INTO THE NAVE')}
 
-const player={p:new T.Vector3(0,0,39),yaw:Math.PI,pitch:0,third:false,speed:6.4};let elapsed=0,near=null;
+const player={p:new T.Vector3(0,0,39),yaw:0,pitch:0,third:false,speed:6.4};let elapsed=0,near=null;
 function preserve(show=true){localStorage.setItem('hk2_found',JSON.stringify(found));localStorage.setItem('hk2_morrow',String(meetings));if(show)notify('YOUR PASSAGE HAS BEEN PRESERVED')}
 function notify(s){$('hint').textContent=s;$('hint').style.opacity=1;clearTimeout(notify.timer);notify.timer=setTimeout(()=>$('hint').style.opacity=0,1700)}
 function panel(title,html){$('ptitle').textContent=title;$('body').innerHTML=html;$('panel').style.display='block'}
