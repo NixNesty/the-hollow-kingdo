@@ -61,3 +61,15 @@ This is an evolving prototype, not a finished GTA-scale open world. The Obsidian
 ## Asset license
 
 The Cathedral of Thorns exterior model is an original CC0 model from Innerscene. The Vampire Crypt and Gothic Cathedral models are published under CC0 1.0 Universal by 3DAssets.dev; their manifest records AI generation. The project loads the public CDN models and layout at runtime.
+
+## Updated mobile controls and scene work
+
+- Left virtual stick moves relative to the direction the camera faces; pushing up moves toward the cathedral from the starting position.
+- Drag on the right half of the scene to turn and look. Vertical drag adjusts pitch.
+- INTERACT is a separate, larger lower-right touch target. It examines traces, speaks to inhabitants, and enters or exits thresholds when nearby.
+- FIELD NOTES, CAMERA, LOCAL MIND and PRESERVE sit in a separate row above the movement controls. The landscape layout moves this row to the top edge.
+- The initial camera now faces into the district rather than away from its main route.
+- The cathedral exterior uses its authored Y-up GLB orientation. The previous 90-degree rotation laid the building sideways. Its distance fog has been reduced, and the city paving and stone materials have added surface texture.
+- The city cathedral façade now has a rose window with radial tracery, fluted piers, a ceremonial stair and flanking figures.
+
+These are code-level and browser-layout changes. Actual touch feel and frame rate still require testing on the target iPhone.
