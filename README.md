@@ -27,10 +27,13 @@ A Gothic urban district with a cathedral threshold, black-water canal, funerary 
 - Sister Vey, keeper of the unlit sanctuary.
 - The Ferryman, keeper of the black canal.
 
-### The Hollow Palace
-Enter through the cathedral threshold. The palace room is assembled from the published 3DAssets.dev Vampire Crypt and Gothic Cathedral demo: 67 placements of 24 distinct CC0 GLB models, with the exact published layout and manifest resolved at runtime. The game loads each distinct model once, clones it for each placement, and adds a room shell and localized lighting. Some included model clips are triggered by proximity. Important provenance note: the pack's own manifest identifies all 127 assets as AI-generated using Claude Fable 5.1. It is a hand-painted-style Gothic kit, not a bespoke human-sculpted or photogrammetric asset set, and should not be mistaken for the final no-generic-AI visual standard.
+### Cathedral of Thorns
+Enter through the city cathedral threshold. The connected exterior district loads an original 17.86 MB CC0 Gothic cathedral GLB from Innerscene on demand. It is a full-scale 64 × 114.2 × 74 m exterior model, with the west entrance facing the approach road. The model is not a complete interior; the crypt below is a separate explorable space.
 
-The palace throne is occupied by the Hollow King, an original character inspired by theatrical, authoritarian, psychologically oppressive Gothic surrealism. He is not a reproduction of a film character.
+### The Hollow Palace
+Descend from the cathedral entrance. The palace room is assembled from the published 3DAssets.dev Vampire Crypt and Gothic Cathedral demo: 67 placements of 24 distinct CC0 GLB models, with the exact published layout and manifest resolved at runtime. The game loads each distinct model once, clones it for each placement, and adds a room shell and localized lighting. Some included model clips are triggered by proximity. Important provenance note: the pack's own manifest identifies all 127 assets as AI-generated using Claude Fable 5.1. It is a hand-painted-style Gothic kit, not a bespoke human-sculpted or photogrammetric asset set, and should not be mistaken for the final no-generic-AI visual standard.
+
+The palace throne is occupied by the Hollow King, an original character inspired by King Stargher's theatrical, authoritarian, psychologically oppressive presence in *The Cell*. The character design is original and does not reproduce the film character.
 
 ## AI inhabitants
 
@@ -57,4 +60,4 @@ This is an evolving prototype, not a finished GTA-scale open world. The Obsidian
 
 ## Asset license
 
-The Vampire Crypt and Gothic Cathedral models are published under CC0 1.0 Universal by 3DAssets.dev. Their manifest records AI generation. The project loads their public CDN models and layout at runtime.
+The Cathedral of Thorns exterior model is an original CC0 model from Innerscene. The Vampire Crypt and Gothic Cathedral models are published under CC0 1.0 Universal by 3DAssets.dev; their manifest records AI generation. The project loads the public CDN models and layout at runtime.
