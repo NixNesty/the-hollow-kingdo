@@ -28,7 +28,7 @@ A Gothic urban district with a cathedral threshold, black-water canal, funerary 
 - The Ferryman, keeper of the black canal.
 
 ### The Hollow Palace
-Enter through the cathedral threshold. The palace room is assembled from the published 3DAssets.dev Vampire Crypt and Gothic Cathedral demo: 67 placements of 24 distinct CC0 GLB models, with the exact published layout and manifest resolved at runtime. The game loads each distinct model once, clones it for each placement, and adds a room shell and localized lighting. Some included model clips are triggered by proximity.
+Enter through the cathedral threshold. The palace room is assembled from the published 3DAssets.dev Vampire Crypt and Gothic Cathedral demo: 67 placements of 24 distinct CC0 GLB models, with the exact published layout and manifest resolved at runtime. The game loads each distinct model once, clones it for each placement, and adds a room shell and localized lighting. Some included model clips are triggered by proximity. Important provenance note: the pack's own manifest identifies all 127 assets as AI-generated using Claude Fable 5.1. It is a hand-painted-style Gothic kit, not a bespoke human-sculpted or photogrammetric asset set, and should not be mistaken for the final no-generic-AI visual standard.
 
 The palace throne is occupied by the Hollow King, an original character inspired by theatrical, authoritarian, psychologically oppressive Gothic surrealism. He is not a reproduction of a film character.
 
@@ -57,4 +57,4 @@ This is an evolving prototype, not a finished GTA-scale open world. The Obsidian
 
 ## Asset license
 
-The Vampire Crypt and Gothic Cathedral models are published under CC0 1.0 Universal by 3DAssets.dev. The project loads their public CDN models and layout at runtime.
+The Vampire Crypt and Gothic Cathedral models are published under CC0 1.0 Universal by 3DAssets.dev. Their manifest records AI generation. The project loads their public CDN models and layout at runtime.
